@@ -12,7 +12,6 @@
 - Added historical logging of data
 - Added a really bad egui for testing
 
-
 # 0.1.0 (2025-01-12)
 
 - You can connect to a network connected node.

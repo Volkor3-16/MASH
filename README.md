@@ -22,9 +22,8 @@ This project serves as all that + a full historical backend of a meshtastic netw
 
 I originally wrote this to be a full meshtastic client, to control and log one node.
 But the much easier solution is to load MQTT messages and parse them for logging. Much easier, and better support for multiple nodes.
+So I split the frontend and backend into two projects, MASH and YAMS. (haha because mashed yams)
 And honestly, I just sorta want a 'community dashboard' for my local area.
-
-
 
 ## What it does (currently)
 
