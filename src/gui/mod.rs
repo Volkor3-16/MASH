@@ -8,9 +8,9 @@ use widgets::{about, node_info::NodeInfoWidget};
 /// Runs the actual GUI.
 /// We contruct the empty tree, headers and basic window stuff here.
 /// Widgets are all opened via this, or loaded from a saved state.
-pub(crate) async fn run_gui() -> Result<(), eframe::Error> {
+pub(crate) fn run_gui() -> Result<(), eframe::Error> {
     // Start Logging
-    egui_logger::builder().init().expect("Error initialising egui_logger");
+    // egui_logger::builder().init().expect("Error initialising egui_logger");
     debug!("Running in GUI Mode!");
     // run actual ui
     let options = eframe::NativeOptions {
@@ -78,8 +78,8 @@ impl Default for YamsApp {
         //     view
         // };
         // Create new panes for default
-        // let about_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::About);
-        let nodelist_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::NodeList);
+        let about_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::About);
+        // let nodelist_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::NodeList);
 
         // Create an empty tiles structure to store a tile (which can contain more tiles)
         let mut tiles = egui_tiles::Tiles::default();
@@ -88,8 +88,8 @@ impl Default for YamsApp {
         let mut tabs = vec![];
 
         // Insert a single pane tile into our tiles and push its id onto the tabs vector
-        // tabs.push(tiles.insert_pane(about_view));
-        tabs.push(tiles.insert_pane(nodelist_view));
+        tabs.push(tiles.insert_pane(about_view));
+        // tabs.push(tiles.insert_pane(nodelist_view));
 
         // Insert a tab tile with all of our tabs as children into our tiles
         let root = tiles.insert_tab_tile(tabs);
@@ -133,10 +133,10 @@ impl Pane {
     /// Draws the UI for the Pane.
     /// This is where we actually put stuff into our panes, like text or buttons.
     /// We also handle dragging of the pane here.
-    pub fn ui(&self, ui: &mut egui::Ui) -> egui_tiles::UiResponse {
+    pub fn ui(&mut self, ui: &mut egui::Ui) -> egui_tiles::UiResponse {
 
         // Pass the widget type and ui object down for rendering of the correct type.
-        widgets::render_widget(self.widget_type.clone(), ui);
+        widgets::render_widget(&mut self.widget_type, ui);
         
         // We don't drag these boys. (surely I can remove this?)
         egui_tiles::UiResponse::None

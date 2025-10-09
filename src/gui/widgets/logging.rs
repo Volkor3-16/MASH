@@ -6,5 +6,5 @@ use egui;
 
 pub fn log_ui(ui: &mut egui::Ui) {
     // Ensure that `egui_logger::logger_ui()` returns an object compatible with `&mut egui::Ui`
-    egui_logger::logger_ui().enable_ctx_menu(true).show(ui);
+    // egui_logger::logger_ui().enable_ctx_menu(true).show(ui);
 }

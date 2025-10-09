@@ -1,0 +1,5 @@
+/target/
+yamm.db
+/.vscode/
+/assets/
+/db/

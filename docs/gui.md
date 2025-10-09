@@ -14,3 +14,22 @@
     - One single context/alt/top bar for file, edit, whatever.
 - Logging view
     - https://github.com/RegenJacob/egui_logger
+
+
+
+## Node Info notes
+
+I fucking hate this.
+I'm a midwit who can't properly code.
+
+Widgets are all stored as a big enum `WidgetType`
+
+`NodeInfo` Widgets have a extra saved? struct under them.
+
+`WidgetType` -> `NodeInfo(NodeInfoWidget)` -> `NodeInfoWidget<selected_node>`
+
+When creating a new NodeInfo Widget, we must pass through a selected node (which is a `Option<i64>`)
+
+(the i64 is the node's `nodenum`)
+
+the rendering function reads that `selected_node`, and correctly sets the node, if existant.

@@ -2,7 +2,6 @@
 
 use std::fmt;
 
-use meshtastic::types::NodeId;
 use node_info::NodeInfoWidget;
 pub mod about;
 pub mod node_list;
@@ -35,7 +34,7 @@ impl fmt::Display for WidgetType {
     }
 }
 
-pub fn render_widget(widget_type: WidgetType, ui: &mut egui::Ui) {
+pub fn render_widget(widget_type: &mut WidgetType, ui: &mut egui::Ui) {
     match widget_type {
         WidgetType::About => {
             about::about_ui(ui);
@@ -43,7 +42,8 @@ pub fn render_widget(widget_type: WidgetType, ui: &mut egui::Ui) {
         WidgetType::NodeList => {
             node_list::nodelist_ui(ui);
         },
-        WidgetType::NodeInfo(mut node_info_widget) => {
+        WidgetType::NodeInfo(ref mut node_info_widget) => {
+            // Render the node info widget, preserving state
             node_info_widget.ui(ui);
         },
         WidgetType::Log => {
