@@ -18,7 +18,7 @@ pub(crate) fn run_gui() -> Result<(), eframe::Error> {
         ..Default::default()
     };
     eframe::run_native(
-        "Y(et) A(nother) M(eshtastic) S(erver) - v0.1.0",
+        "M(eshtastic) A(ccess) SH(ell) - v0.1.0",
         options,
         Box::new(|_cc| {
             #[cfg_attr(not(feature = "serde"), allow(unused_mut))]
