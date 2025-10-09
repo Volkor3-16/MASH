@@ -10,10 +10,10 @@ pub mod logging;
 
 #[derive(Clone)]
 pub(crate) enum WidgetType {
-    About,                      // Shows info relevant about YAMS itself.
+    About,                      // Shows info relevant about MASH itself.
     NodeList,                   // Shows nodes in a table
     NodeInfo(NodeInfoWidget),   // Shows information about a specific node
-    Log,                        // Shows log output from yams (or serial)
+    Log,                        // Shows rust logging in a nice UI panel, instead of console output.
     MapView,                    // Shows Nodes on a map
     Settings,                   // Shows Settings
     SignalStrengthHistorical,   // Shows the (average) signal strength of all messages (dropdown to select specific nodes? - will that work with non-direct nodes?)
@@ -23,7 +23,7 @@ pub(crate) enum WidgetType {
 impl fmt::Display for WidgetType {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            WidgetType::About => write!(f, "About YAMS"),
+            WidgetType::About => write!(f, "About MASH"),
             WidgetType::NodeList => write!(f, "Node List"),
             WidgetType::Log => write!(f, "Log"),
             WidgetType::MapView => write!(f, "Map View"),

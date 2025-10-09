@@ -12,18 +12,18 @@ use crate::built_info;
 pub fn about_ui(ui: &mut egui::Ui) {
     // Show cool ascii logo
     // TODO: make this not wrap or truncate with ...
-    // double TODO: replace the logo with a cool ascii art of actual yams (vegetable) with text
+    // double TODO: replace the logo with a cool ascii art of actual mashed yams, with text?
     let cool_logo = RichText::new("
-▓██   ██▓ ▄▄▄       ███▄ ▄███▓  ██████ 
- ▒██  ██▒▒████▄    ▓██▒▀█▀ ██▒▒██    ▒ 
-  ▒██ ██░▒██  ▀█▄  ▓██    ▓██░░ ▓██▄   
-  ░ ▐██▓░░██▄▄▄▄██ ▒██    ▒██   ▒   ██▒
-  ░ ██▒▓░ ▓█   ▓██▒▒██▒   ░██▒▒██████▒▒
-   ██▒▒▒  ▒▒   ▓▒█░░ ▒░   ░  ░▒ ▒▓▒ ▒ ░
- ▓██ ░▒░   ▒   ▒▒ ░░  ░      ░░ ░▒  ░ ░
- ▒ ▒ ░░    ░   ▒   ░      ░   ░  ░  ░  
- ░ ░           ░  ░       ░         ░  
- ░ ░                                   
+ ███▄ ▄███▓ ▄▄▄        ██████  ██░ ██ 
+▓██▒▀█▀ ██▒▒████▄    ▒██    ▒ ▓██░ ██▒
+▓██    ▓██░▒██  ▀█▄  ░ ▓██▄   ▒██▀▀██░
+▒██    ▒██ ░██▄▄▄▄██   ▒   ██▒░▓█ ░██ 
+▒██▒   ░██▒ ▓█   ▓██▒▒██████▒▒░▓█▒░██▓
+░ ▒░   ░  ░ ▒▒   ▓▒█░▒ ▒▓▒ ▒ ░ ▒ ░░▒░▒
+░  ░      ░  ▒   ▒▒ ░░ ░▒  ░ ░ ▒ ░▒░ ░
+░      ░     ░   ▒   ░  ░  ░   ░  ░░ ░
+       ░         ░  ░      ░   ░  ░  ░
+                                      
     ")
         .monospace();
 
@@ -51,8 +51,8 @@ pub fn about_ui(ui: &mut egui::Ui) {
         built_info::BUILT_TIME_UTC
     ));
 
-
     // Show link to repo
+    ui.hyperlink("https://git.volkor.me/Volkor/mash");
     ui.hyperlink("https://git.volkor.me/Volkor/yams");
 
     // Show authors/contributors

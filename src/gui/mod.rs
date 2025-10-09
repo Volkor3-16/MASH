@@ -22,7 +22,7 @@ pub(crate) fn run_gui() -> Result<(), eframe::Error> {
         options,
         Box::new(|_cc| {
             #[cfg_attr(not(feature = "serde"), allow(unused_mut))]
-            let mut app = YamsApp::default();
+            let mut app = MASHApp::default();
             #[cfg(feature = "serde")]
             if let Some(storage) = _cc.storage {
                 if let Some(state) = eframe::get_value(storage, eframe::APP_KEY) {
@@ -35,7 +35,7 @@ pub(crate) fn run_gui() -> Result<(), eframe::Error> {
 }
 
 /// This allows us to add new widgets into the UI.
-impl YamsApp {
+impl MASHApp {
     // Add a new pane to the tree, depending on the widget_type.
     fn add_widget(&mut self, widget_type: widgets::WidgetType,) {
         // Find the next view number we can use
@@ -66,7 +66,7 @@ impl YamsApp {
 // Everything below here I copied directly from the egui_tiles example, I am adapting it. thanks.
 
 /// This is the default state for the egui environment.
-impl Default for YamsApp {
+impl Default for MASHApp {
     fn default() -> Self {
         // Initialize a variable to keep track of the next view number
         let mut next_view_nr = 0;
@@ -97,12 +97,12 @@ impl Default for YamsApp {
         // Create an egui_tiles::Tree structure to represent our tree of views, starting at the root id
         let tree = egui_tiles::Tree::new("my_tree", root, tiles);
 
-        // Return a new YamsApp instance with our tree and default behavior
+        // Return a new MASHApp instance with our tree and default behavior
         let self_state = Self {
             tree,
             behavior: Default::default(),
         };
-        debug!("Full YamsApp default state: {:#?}", &self_state);
+        debug!("Full MASHApp default state: {:#?}", &self_state);
         self_state
     }
 }
@@ -313,14 +313,14 @@ impl egui_tiles::Behavior<Pane> for TreeBehavior {
 }
 
 #[derive(Debug)]
-struct YamsApp {
+struct MASHApp {
     tree: egui_tiles::Tree<Pane>,
 
     #[cfg_attr(feature = "serde", serde(skip))]
     behavior: TreeBehavior,
 }
 
-impl eframe::App for YamsApp {
+impl eframe::App for MASHApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // Initalise Image Loading (for icons)
         egui_extras::install_image_loaders(ctx);
@@ -339,7 +339,7 @@ impl eframe::App for YamsApp {
                 ui.menu_button("Widgets", |ui| {
                     // make a add widget button for every single widget type
                     ui.menu_button("Add Widget", |ui| {
-                        if ui.button("About YAMS").clicked() {
+                        if ui.button("About MASH").clicked() {
                             self.add_widget(widgets::WidgetType::About);
                         }
                         if ui.button("Node List").clicked() {
@@ -382,16 +382,16 @@ impl eframe::App for YamsApp {
                 });
                 // Right aligned, logos for showing general status
                 // Connection Status enum:
-                // ServerNotRunning: mdiLanDisconnect (message: "YAMS is not running")
-                // MeshNoConnection: mdiLanPending (message: "YAMS cannot connect to Meshtastic node")
-                // MeshConnected: mdiLanConnect (message: "YAMS is connected and receiving data")
+                // ServerNotRunning: mdiLanDisconnect (message: "MASH is not running")
+                // MeshNoConnection: mdiLanPending (message: "MASH cannot connect to Meshtastic node")
+                // MeshConnected: mdiLanConnect (message: "MASH is connected and receiving data")
                 // TODO
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     ui.add(egui::Image::new(egui::include_image!("../../assets/icons/lan-connect.svg"))
                         .bg_fill(Color32::GREEN)
-                        .alt_text("YAMS is connected and receiving data"))
+                        .alt_text("MASH is connected and receiving data"))
                         // outside the image object
-                        .on_hover_text_at_pointer("YAMS is connected and receiving data");
+                        .on_hover_text_at_pointer("MASH is connected and receiving data");
                     if ui.button("Reset").clicked() {
                         *self = Default::default();
                     }
