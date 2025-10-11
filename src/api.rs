@@ -1,6 +1,10 @@
-use std::time::Duration;
+use crate::{
+    cache::{ApiCache, NodeCache},
+    structs::{FullNode, Messages, Node},
+    CONFIG,
+};
 use log::{error, info};
-use crate::{cache::{ApiCache, NodeCache}, structs::{self, FullNode, Messages, Node}, CONFIG};
+use std::time::Duration;
 
 // Global cache instances
 lazy_static::lazy_static! {
@@ -9,7 +13,7 @@ lazy_static::lazy_static! {
         cache.set_ttl("nodelist", Duration::from_secs(30)); // 30 second TTL for node list
         cache
     };
-    
+
     static ref NODEINFO_CACHE: NodeCache = {
         NodeCache::new(Duration::from_secs(60)) // 1 minute TTL for node info
     };
@@ -25,24 +29,24 @@ pub(crate) fn get_nodelist() -> Result<Vec<Node>, reqwest::Error> {
         info!("Using cached nodelist");
         return Ok(cached_nodes);
     }
-    
+
     // If not in cache, make API call
     let url = CONFIG.server.url.clone() + "/api/nodes";
 
     let response = reqwest::blocking::get(url)?;
     if !response.status().is_success() {
         error!("API request failed with status: {}", response.status());
-        return Err(response.error_for_status().unwrap_err().into());
+        return Err(response.error_for_status().unwrap_err());
     }
-    
+
     let nodes: Vec<Node> = response.json()?;
     info!("Successfully fetched {} nodes", nodes.len());
-    
+
     // Cache the result
     if let Err(e) = NODELIST_CACHE.set_cached("nodelist", &nodes) {
         error!("Failed to cache nodelist: {}", e);
     }
-    
+
     Ok(nodes)
 }
 
@@ -53,7 +57,7 @@ pub(crate) fn get_nodeinfo(nodeid: i64) -> Result<FullNode, reqwest::Error> {
         info!("Using cached nodeinfo for node {}", nodeid);
         return Ok(cached_fullnode);
     }
-    
+
     // If not in cache, make API call
     // Build the URL for the node we're asking about.
     let url = CONFIG.server.url.clone() + "/api/nodes/";
@@ -68,14 +72,21 @@ pub(crate) fn get_nodeinfo(nodeid: i64) -> Result<FullNode, reqwest::Error> {
 
     // Parse the response into a FullNode object
     let fullnode: FullNode = response.json()?;
-    
-    info!("Successfully fetched node {}.", fullnode.node.user_sname.clone().unwrap());
-    
+
+    info!(
+        "Successfully fetched node {}.",
+        fullnode
+            .node
+            .user_sname
+            .clone()
+            .unwrap_or(fullnode.node.num.to_string())
+    );
+
     // Cache the result
     if let Err(e) = NODEINFO_CACHE.set_cached(nodeid, &fullnode) {
         error!("Failed to cache nodeinfo for node {}: {}", nodeid, e);
     }
-    
+
     Ok(fullnode)
 }
 

@@ -1,15 +1,17 @@
-use std::time::Duration;
-use figment::{Figment, providers::{Format, Toml, Env}};
+use figment::{
+    providers::{Env, Format, Toml},
+    Figment,
+};
 use lazy_static::lazy_static;
-use log::{error, info, debug};
-use tracing_subscriber::{EnvFilter, fmt, prelude::*};
+use log::{debug, error, info};
+use tracing_subscriber::{fmt, prelude::*, EnvFilter};
 
 mod config;
 // mod gui;
 mod api;
-mod structs;
 mod cache;
 mod gui;
+mod structs;
 
 use crate::config::AppConfig;
 
@@ -43,7 +45,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Err(e) => error!("Failed to fetch nodes: {}", e),
     }
 
-    gui::run_gui();
+    let _ = gui::run_gui();
     Ok(())
 }
 

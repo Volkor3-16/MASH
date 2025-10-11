@@ -19,11 +19,10 @@ pub struct LoggingConfig {
     pub level: String,
 }
 
-
 /// Holds the config for the GUI
 #[derive(Debug, Clone, Deserialize)]
 pub struct GuiConfig {
-    pub units: String
+    pub units: String,
 }
 
 impl GuiConfig {
@@ -62,7 +61,7 @@ impl Default for LoggingConfig {
 impl Default for GuiConfig {
     fn default() -> Self {
         Self {
-            units: "Kilometers".to_string()
+            units: "Kilometers".to_string(),
         }
     }
 }

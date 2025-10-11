@@ -65,14 +65,18 @@ impl ApiCache {
         T: serde::Serialize,
     {
         let serialized = serde_json::to_vec(&value)?;
-        let ttl = self.ttl_config.get(key).cloned().unwrap_or(Duration::from_secs(30));
-        
+        let ttl = self
+            .ttl_config
+            .get(key)
+            .cloned()
+            .unwrap_or(Duration::from_secs(30));
+
         let mut caches = self.caches.lock().unwrap();
         caches.insert(
             key.to_string(),
             Arc::new(Mutex::new(CachedEntry::new(serialized, ttl))),
         );
-        
+
         Ok(())
     }
 }
@@ -113,13 +117,13 @@ impl NodeCache {
         T: serde::Serialize,
     {
         let serialized = serde_json::to_vec(&value)?;
-        
+
         let mut cache = self.cache.lock().unwrap();
         cache.insert(
             nodeid,
             Arc::new(Mutex::new(CachedEntry::new(serialized, self.ttl))),
         );
-        
+
         Ok(())
     }
 }

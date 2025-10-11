@@ -1,9 +1,9 @@
 pub mod widgets;
 use crate::gui::widgets::WidgetType::About;
-use egui::{Ui, menu, Color32, FontDefinitions};
+use egui::{menu, Color32};
 use egui_tiles::{Container, SimplificationOptions, Tile, TileId, Tiles};
-use log::{error, warn, info, debug, trace};
-use widgets::{about, node_info::NodeInfoWidget};
+use log::debug;
+use widgets::node_info::NodeInfoWidget;
 
 /// Runs the actual GUI.
 /// We contruct the empty tree, headers and basic window stuff here.
@@ -37,17 +37,16 @@ pub(crate) fn run_gui() -> Result<(), eframe::Error> {
 /// This allows us to add new widgets into the UI.
 impl MASHApp {
     // Add a new pane to the tree, depending on the widget_type.
-    fn add_widget(&mut self, widget_type: widgets::WidgetType,) {
+    fn add_widget(&mut self, widget_type: widgets::WidgetType) {
         // Find the next view number we can use
         let next_view_num = self.tree.tiles.next_free_id().0 as usize;
 
         // Create a new pane with said view number.
         let pane = Pane::with_nr(next_view_num, widget_type.clone());
-        
+
         // Insert it into the tree
         let pane_id = self.tree.tiles.insert_pane(pane);
         // debug!("Inserted pane: {:#?}", pane);
-
 
         // Add the new pane to the root tab tile if possible.
         if let Some(root_id) = self.tree.root() {
@@ -70,7 +69,7 @@ impl Default for MASHApp {
     fn default() -> Self {
         // Initialize a variable to keep track of the next view number
         let mut next_view_nr = 0;
-        
+
         // Closure (fancy function?) to create new Panes
         // let mut gen_view = || {
         //     let view = Pane::with_nr(next_view_nr, widgets::WidgetType::About);
@@ -78,7 +77,7 @@ impl Default for MASHApp {
         //     view
         // };
         // Create new panes for default
-        let about_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::About);
+        let about_view = Pane::with_nr(next_view_nr + 1, widgets::WidgetType::About);
         // let nodelist_view = Pane::with_nr(next_view_nr+1, widgets::WidgetType::NodeList);
 
         // Create an empty tiles structure to store a tile (which can contain more tiles)
@@ -134,10 +133,9 @@ impl Pane {
     /// This is where we actually put stuff into our panes, like text or buttons.
     /// We also handle dragging of the pane here.
     pub fn ui(&mut self, ui: &mut egui::Ui) -> egui_tiles::UiResponse {
-
         // Pass the widget type and ui object down for rendering of the correct type.
         widgets::render_widget(&mut self.widget_type, ui);
-        
+
         // We don't drag these boys. (surely I can remove this?)
         egui_tiles::UiResponse::None
     }
@@ -168,7 +166,6 @@ impl Default for TreeBehavior {
         }
     }
 }
-
 
 impl TreeBehavior {
     /// The UI for changing TreeBehaviour at runtime
@@ -209,7 +206,6 @@ impl TreeBehavior {
     }
 }
 
-
 impl egui_tiles::Behavior<Pane> for TreeBehavior {
     fn pane_ui(
         &mut self,
@@ -229,26 +225,16 @@ impl egui_tiles::Behavior<Pane> for TreeBehavior {
                 // We need to get the nodes name.
                 // name should be "Node (SHORTNAME)"
                 // example: "Node (POCO)"
-            },
-            widgets::WidgetType::Log => {
-                title = format!("{}", widgets::WidgetType::Log)
-            },
-            widgets::WidgetType::MapView => {
-                title = format!("{}", widgets::WidgetType::MapView)
-            },
-            widgets::WidgetType::Settings => {
-                title = format!("{}", widgets::WidgetType::Settings)
-            },
+            }
+            widgets::WidgetType::Log => title = format!("{}", widgets::WidgetType::Log),
+            widgets::WidgetType::MapView => title = format!("{}", widgets::WidgetType::MapView),
+            widgets::WidgetType::Settings => title = format!("{}", widgets::WidgetType::Settings),
             widgets::WidgetType::SignalStrengthHistorical => {
                 title = format!("{}", widgets::WidgetType::SignalStrengthHistorical)
-            },
-            widgets::WidgetType::NodeList => {
-                title = format!("{}", widgets::WidgetType::NodeList)
-            },
+            }
+            widgets::WidgetType::NodeList => title = format!("{}", widgets::WidgetType::NodeList),
             // why is this the only one not bitching about the widgets:: crap?
-            About => {
-                title = format!("{}", widgets::WidgetType::About)
-            },
+            About => title = format!("{}", widgets::WidgetType::About),
         }
         title.into()
     }
@@ -324,6 +310,8 @@ impl eframe::App for MASHApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         // Initalise Image Loading (for icons)
         egui_extras::install_image_loaders(ctx);
+        // Initalise Material Icons (for icons again)
+        egui_material_icons::initialize(ctx);
 
         // Context/Menu bar at the top
         egui::TopBottomPanel::top("context_bar").show(ctx, |ui| {
@@ -370,14 +358,13 @@ impl eframe::App for MASHApp {
                     }
                 });
                 // Help
-                ui.menu_button("Help", |ui|{
+                ui.menu_button("Help", |ui| {
                     if ui.button("Documentation").clicked() {
                         // open git to the wiki / docs page
                     }
                     if ui.button("About").clicked() {
                         // Create a new about widget (don't show it in the widgets menu?)
                         self.add_widget(widgets::WidgetType::About);
-                        
                     }
                 });
                 // Right aligned, logos for showing general status
@@ -387,11 +374,15 @@ impl eframe::App for MASHApp {
                 // MeshConnected: mdiLanConnect (message: "MASH is connected and receiving data")
                 // TODO
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.add(egui::Image::new(egui::include_image!("../../assets/icons/lan-connect.svg"))
+                    ui.add(
+                        egui::Image::new(egui::include_image!(
+                            "../../assets/icons/lan-connect.svg"
+                        ))
                         .bg_fill(Color32::GREEN)
-                        .alt_text("MASH is connected and receiving data"))
-                        // outside the image object
-                        .on_hover_text_at_pointer("MASH is connected and receiving data");
+                        .alt_text("MASH is connected and receiving data"),
+                    )
+                    // outside the image object
+                    .on_hover_text_at_pointer("MASH is connected and receiving data");
                     if ui.button("Reset").clicked() {
                         *self = Default::default();
                     }
