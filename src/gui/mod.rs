@@ -1,5 +1,5 @@
 pub mod widgets;
-use crate::gui::widgets::WidgetType::About;
+use crate::gui::widgets::{node_graph::NodeGraphWidget, WidgetType::About};
 use egui::{menu, Color32};
 use egui_tiles::{Container, SimplificationOptions, Tile, TileId, Tiles};
 use log::debug;
@@ -219,22 +219,40 @@ impl egui_tiles::Behavior<Pane> for TreeBehavior {
     fn tab_title_for_pane(&mut self, view: &Pane) -> egui::WidgetText {
         // Use default Display for most names, but some need to have shit added!
         let mut title = "".to_string();
-        match view.widget_type.clone() {
-            widgets::WidgetType::NodeInfo(_) => {
-                title = format!("Node Info");
-                // We need to get the nodes name.
-                // name should be "Node (SHORTNAME)"
-                // example: "Node (POCO)"
-            }
+        match &view.widget_type {
+            widgets::WidgetType::NodeInfo(node_info_widget) => {
+                        // Check if a node is selected and get its name for the tab
+                        if let Some(selected_node_id) = node_info_widget.selected_node {
+                            // Get all nodes to find the selected one
+                            if let Ok(nodes) = crate::api::get_nodelist() {
+                                if let Some(node) = nodes.iter().find(|n| n.num == selected_node_id) {
+                                    // Use user_sname if available, otherwise user_lname, otherwise fallback to node number
+                                    let node_name = node.user_sname.as_ref()
+                                        .cloned()
+                                        .unwrap_or_else(|| node.user_lname.as_ref()
+                                            .cloned()
+                                            .unwrap_or_else(|| node.num.to_string()));
+                                    title = format!("Node ({node_name})");
+                                } else {
+                                    title = format!("Node ({selected_node_id})");
+                                }
+                            } else {
+                                title = format!("Node ({selected_node_id})");
+                            }
+                        } else {
+                            title = "Node Info".to_string();
+                        }
+                    }
             widgets::WidgetType::Log => title = format!("{}", widgets::WidgetType::Log),
             widgets::WidgetType::MapView => title = format!("{}", widgets::WidgetType::MapView),
             widgets::WidgetType::Settings => title = format!("{}", widgets::WidgetType::Settings),
             widgets::WidgetType::SignalStrengthHistorical => {
-                title = format!("{}", widgets::WidgetType::SignalStrengthHistorical)
-            }
+                                title = format!("{}", widgets::WidgetType::SignalStrengthHistorical)
+                            }
             widgets::WidgetType::NodeList => title = format!("{}", widgets::WidgetType::NodeList),
-            // why is this the only one not bitching about the widgets:: crap?
             About => title = format!("{}", widgets::WidgetType::About),
+            widgets::WidgetType::NeighbourMap => todo!(),
+            widgets::WidgetType::NodeGraph(_) => title = "Node Graph".to_owned(),
         }
         title.into()
     }
@@ -335,6 +353,9 @@ impl eframe::App for MASHApp {
                         }
                         if ui.button("Node Info").clicked() {
                             self.add_widget(widgets::WidgetType::NodeInfo(NodeInfoWidget::new()));
+                        }
+                        if ui.button("Node Graph").clicked() {
+                            self.add_widget(widgets::WidgetType::NodeGraph(NodeGraphWidget::default()));
                         }
                         if ui.button("Logs").clicked() {
                             self.add_widget(widgets::WidgetType::Log);

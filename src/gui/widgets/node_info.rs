@@ -1,5 +1,5 @@
 use egui::{CornerRadius, FontId, RichText, Stroke};
-use log::{debug, info};
+use log::{debug, info, trace};
 
 use crate::{
     api::{get_nodeinfo, get_nodelist},
@@ -21,7 +21,7 @@ use crate::{
 /// i'd create a struct for each widget, storing it's internal state, then have methods on that for rendering the UI
 #[derive(Clone, Default)]
 pub struct NodeInfoWidget {
-    selected_node: Option<i64>,
+    pub selected_node: Option<i64>,
 }
 
 impl NodeInfoWidget {
@@ -58,7 +58,7 @@ impl NodeInfoWidget {
             selected_node_name = "No Node Selected".to_string();
         }
 
-        debug!("Selected Node: {}", selected_node_name);
+        debug!("Selected Node: {selected_node_name}");
 
         // Check if a node has been selected by the user
         if let Some(selected_id) = self.selected_node {
@@ -94,7 +94,7 @@ impl NodeInfoWidget {
         if let Some(selected_id) = self.selected_node {
             // Grab the full node info from the API
             let nodeinfo = get_nodeinfo(selected_id).unwrap();
-            info!(
+            trace!(
                 "Displaying node {} data: {:?}",
                 nodeinfo
                     .node
@@ -175,7 +175,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_temperature())
                                 .unwrap();
-                            ui.label(format!("{:.2}°C", temp))
+                            ui.label(format!("{temp:.2}°C"))
                                 .on_hover_text("Temperature");
                         });
                         has_previous = true;
@@ -193,7 +193,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_humidity())
                                 .unwrap();
-                            ui.label(format!("{:.2}%", humdity))
+                            ui.label(format!("{humdity:.2}%"))
                                 .on_hover_text("Relative Humidity");
                         });
                         has_previous = true;
@@ -211,7 +211,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_pressure())
                                 .unwrap();
-                            ui.label(format!("{:.2}hPa", pressure))
+                            ui.label(format!("{pressure:.2}hPa"))
                                 .on_hover_text("Barometric Pressure");
                         });
                         has_previous = true;
@@ -229,7 +229,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_iaq())
                                 .unwrap();
-                            ui.label(format!("{}", iaq))
+                            ui.label(format!("{iaq}"))
                                 .on_hover_text("Indoor Air Quality (IAQ)");
                         });
                         has_previous = true;
@@ -247,7 +247,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_gas_resistance())
                                 .unwrap();
-                            ui.label(format!("{:.2}Mohm", gas_resistance))
+                            ui.label(format!("{gas_resistance:.2}Mohm"))
                                 .on_hover_text("Gas Resistance");
                         });
                         has_previous = true;
@@ -265,7 +265,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_distance())
                                 .unwrap();
-                            ui.label(format!("{:.2}mm", distance))
+                            ui.label(format!("{distance:.2}mm"))
                                 .on_hover_text("Ultrasonic Distance (millimetres)");
                         });
                         has_previous = true;
@@ -283,7 +283,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_lux())
                                 .unwrap();
-                            ui.label(format!("{:.2}lx", lux))
+                            ui.label(format!("{lux:.2}lx"))
                                 .on_hover_text("Ambient Light (Lux)");
                         });
                         has_previous = true;
@@ -301,7 +301,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_wind_direction())
                                 .unwrap();
-                            ui.label(format!("{:.2}°", wind_direction))
+                            ui.label(format!("{wind_direction:.2}°"))
                                 .on_hover_text("Wind Direction");
                         });
                         has_previous = true;
@@ -319,7 +319,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_wind_speed())
                                 .unwrap();
-                            ui.label(format!("{:.2}m/s", wind_speed))
+                            ui.label(format!("{wind_speed:.2}m/s"))
                                 .on_hover_text("Wind Speed");
                         });
                         has_previous = true;
@@ -337,7 +337,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_wind_gust())
                                 .unwrap();
-                            ui.label(format!("{:.2}m/s", wind_gust))
+                            ui.label(format!("{wind_gust:.2}m/s"))
                                 .on_hover_text("Wind Gust");
                         });
                         has_previous = true;
@@ -355,7 +355,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_wind_lull())
                                 .unwrap();
-                            ui.label(format!("{:.2}m/s", wind_lull))
+                            ui.label(format!("{wind_lull:.2}m/s"))
                                 .on_hover_text("Wind lull");
                         });
                         has_previous = true;
@@ -373,7 +373,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_radiation())
                                 .unwrap();
-                            ui.label(format!("{:.2}µR/h", radiation))
+                            ui.label(format!("{radiation:.2}µR/h"))
                                 .on_hover_text("Radiation (röntgen)");
                         });
                         has_previous = true;
@@ -391,7 +391,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_rainfall_1h())
                                 .unwrap();
-                            ui.label(format!("{:.2}mm", rainfall))
+                            ui.label(format!("{rainfall:.2}mm"))
                                 .on_hover_text("Rainfall (1 Hour)");
                         });
                         has_previous = true;
@@ -409,7 +409,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_rainfall_24h())
                                 .unwrap();
-                            ui.label(format!("{:.2}mm", rainfall))
+                            ui.label(format!("{rainfall:.2}mm"))
                                 .on_hover_text("Rainfall (24 Hours)");
                         });
                         has_previous = true;
@@ -427,7 +427,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_pm10())
                                 .unwrap();
-                            ui.label(format!("{:.2}/cm³", pm))
+                            ui.label(format!("{pm:.2}/cm³"))
                                 .on_hover_text("Particulate Matter (<1μm)");
                         });
                         has_previous = true;
@@ -445,7 +445,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_pm25())
                                 .unwrap();
-                            ui.label(format!("{:.2}/cm³", pm))
+                            ui.label(format!("{pm:.2}/cm³"))
                                 .on_hover_text("Particulate Matter (<2.5μm)");
                         });
                         has_previous = true;
@@ -463,7 +463,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_pm100())
                                 .unwrap();
-                            ui.label(format!("{:.2}/cm³", pm))
+                            ui.label(format!("{pm:.2}/cm³"))
                                 .on_hover_text("Particulate Matter (<10μm)");
                         });
                         has_previous = true;
@@ -481,7 +481,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_co2())
                                 .unwrap();
-                            ui.label(format!("{:.2}ppm", co2))
+                            ui.label(format!("{co2:.2}ppm"))
                                 .on_hover_text("CO₂ (Parts Per Million)");
                         });
                         has_previous = true;
@@ -499,7 +499,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_heart_bpm())
                                 .unwrap();
-                            ui.label(format!("{:.2}bpm", heart_bpm))
+                            ui.label(format!("{heart_bpm:.2}bpm"))
                                 .on_hover_text("Heart Rate (Beats Per Minute))");
                         });
                         has_previous = true;
@@ -517,7 +517,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_sp_o2())
                                 .unwrap();
-                            ui.label(format!("{:.2}%", heart_bpm))
+                            ui.label(format!("{heart_bpm:.2}%"))
                                 .on_hover_text("Blood Oxygen Saturation");
                         });
                         has_previous = true;
@@ -535,7 +535,7 @@ impl NodeInfoWidget {
                                 .rev()
                                 .find_map(|t| t.get_body_temperature())
                                 .unwrap();
-                            ui.label(format!("{:.2}°C", body_temp))
+                            ui.label(format!("{body_temp:.2}°C"))
                                 .on_hover_text("Body Temperature");
                         });
                         // has_previous = true;
@@ -562,9 +562,9 @@ impl NodeInfoWidget {
             ui.horizontal(|ui| {
                 let human_lastheard = humanise_timestamp(nodeinfo.node.last_heard.unwrap_or(0));
                 let human_firstheard = humanise_timestamp(nodeinfo.node.first_heard.unwrap_or(0));
-                ui.label(format!("First heard {}", human_firstheard));
+                ui.label(format!("First heard {human_firstheard}"));
                 ui.separator();
-                ui.label(format!("Last heard {}", human_lastheard));
+                ui.label(format!("Last heard {human_lastheard}"));
             });
 
             // Check if Location is given
@@ -579,7 +579,7 @@ impl NodeInfoWidget {
 
             // Debug stuff for testing
             ui.separator();
-            ui.label(format!("FullNode Info: {:?}", nodeinfo));
+            ui.label(format!("FullNode Info: {nodeinfo:?}"));
             // ui.label(format!("Colour: {:?}", nodeinfo.node.colors()));
         }
     }

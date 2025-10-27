@@ -26,7 +26,7 @@ lazy_static! {
             .extract()
             .unwrap_or_default();
         info!("Loaded Config!");
-        debug!("full config: {:?}", config);
+        debug!("full config: {config:?}");
         config
     };
 }
@@ -41,8 +41,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Test print the output of a request using cache
     let nodes = api::get_nodelist();
     match nodes {
-        Ok(nodes) => info!("NodeList: {:?}", nodes),
-        Err(e) => error!("Failed to fetch nodes: {}", e),
+        Ok(nodes) => info!("NodeList: {nodes:?}"),
+        Err(e) => error!("Failed to fetch nodes: {e}"),
     }
 
     let _ = gui::run_gui();

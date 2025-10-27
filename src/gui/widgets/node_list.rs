@@ -1,4 +1,5 @@
-use egui_data_table::{egui, viewer::RowCodec};
+use egui::{CornerRadius, FontId, RichText, Stroke};
+use egui_data_table::egui;
 use egui_extras::{Column, TableBuilder};
 use log::{debug, trace};
 use meshtastic::protobufs::{config::device_config::Role, HardwareModel};
@@ -16,87 +17,6 @@ use crate::{api, gui::widgets::humanise_timestamp};
 // - [ ] Implement clicking on a node to open it's corresponding nodeinfo/map/messages/other widget.
 // - [ ] Implement noise level column (to show how active a node is, maybe a little graph??)
 
-/// Columns
-/// We need to define them as a module for sorting
-mod columns {
-    pub const NODEID: usize = 0;
-    pub const LONGNAME: usize = 1;
-    pub const SHORTNAME: usize = 2;
-    pub const ROLE: usize = 3;
-    pub const HWMODEL: usize = 4;
-    pub const BATTERY: usize = 5;
-    pub const LOCATION: usize = 6;
-    pub const ALTITUDE: usize = 7;
-    pub const LASTHEARD: usize = 8;
-
-    // Count of above columns (just take the last column +1)
-    pub const COLUMN_COUNT: usize = 9;
-
-    pub const COLUMN_NAMES: [&str; COLUMN_COUNT] = [
-        "Node ID",
-        "Long Name",
-        "Short Name",
-        "Role",
-        "HW Model",
-        "Battery",
-        "Location",
-        "Altitude",
-        "Last Heard",
-    ];
-}
-
-use columns::*;
-
-/// Data Scheme
-struct Viewer {
-    name_filter: String,
-    row_protection: bool,
-    hotkeys: Vec<(egui::KeyboardShortcut, egui_data_table::UiAction)>,
-}
-
-#[derive(Default, Debug, Clone)]
-struct Row {
-    node_id: String,
-    long_name: Option<String>,
-    short_name: Option<String>,
-    role: Option<String>,
-    hw_model: Option<String>,
-    battery: Option<i64>,
-    location: Option<String>,
-    altitude: Option<String>,
-    last_heard: Option<String>,
-}
-
-// Codec (whatever that means)
-
-struct Codec;
-// pub const NODEID: usize = 0;
-// pub const LONGNAME: usize = 1;
-// pub const SHORTNAME: usize = 2;
-// pub const ROLE: usize = 3;
-// pub const HWMODEL: usize = 4;
-// pub const BATTERY: usize = 5;
-// pub const LOCATION: usize = 6;
-// pub const ALTITUDE: usize = 7;
-// pub const LASTHEARD: usize = 8;
-// impl RowCodec<Row> for Codec {
-//     type DeserializeError = &'static str;
-//     fn encode_column(&mut self, src_row: &Row, column: usize, dst: &mut String) {
-//         match column {
-//             NODEID      => dst.push_str(&src_row.node_id),
-//             LONGNAME    => dst.push_str(&src_row.long_name.clone().unwrap_or(String::new())),
-//             SHORTNAME   => dst.push_str(&src_row.short_name.clone().unwrap_or(String::new())),
-//             ROLE        => dst.push_str(&src_row.role.clone().unwrap_or(String::new())),
-//             HWMODEL     => dst.push_str(&src_row.hw_model.clone().unwrap_or(String::new())),
-//             BATTERY     => dst.push_str(&src_row.battery.unwrap_or(0).to_string()),
-//             LOCATION    => dst.push_str(&src_row.location.clone().unwrap_or(String::new())),
-//             ALTITUDE    => dst.push_str(&src_row.altitude.clone().unwrap_or(String::new())),
-//             LASTHEARD   => dst.push_str(&src_row.last_heard.clone().unwrap_or(String::new())),
-//             _ => unreachable!(),
-//         }
-//     }
-// }
-
 /// UI Elements for the Node List
 pub fn nodelist_ui(ui: &mut egui::Ui) {
     // Get all the nodes seen!
@@ -104,15 +24,15 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
         Ok(mut nodelist) => {
             // Render table!
             debug!("We've gotten a list of all nodes!");
-            trace!("Vec<Node>: {:?}", nodelist);
+            trace!("Vec<Node>: {nodelist:?}");
 
             // Sort nodes by last_heard (descending order ((most recent)))
             nodelist.sort_by(|a, b| b.last_heard.unwrap_or(0).cmp(&a.last_heard.unwrap_or(0)));
 
             // Lets start building the table
             TableBuilder::new(ui)
-                .column(Column::remainder()) // Node ID (or node num if n/a)
-                .column(Column::remainder().clip(true)) // Node Long Name
+                .column(Column::exact(86.0)) // Node ID (or node num if n/a)
+                .column(Column::auto()) // Node Long Name
                 .column(Column::remainder().clip(true)) // Node Short Name
                 .column(Column::remainder()) // Role
                 .column(Column::remainder().clip(true)) // HW Model
@@ -126,10 +46,10 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
                         ui.heading("Node ID");
                     });
                     header.col(|ui| {
-                        ui.heading("Long Name");
+                        ui.heading("Short Name");
                     });
                     header.col(|ui| {
-                        ui.heading("Short Name");
+                        ui.heading("Long Name");
                     });
                     header.col(|ui| {
                         ui.heading("Role");
@@ -155,16 +75,25 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
                     for node in nodelist.iter() {
                         body.row(15.0, |mut row| {
                             row.col(|ui| {
-                                // Grab Node ID, falling back to Node Num if unavailable
-                                ui.label(
-                                    node.user_id.clone().unwrap_or_else(|| node.num.to_string()),
-                                );
-                            });
-                            row.col(|ui| {
-                                ui.label(node.user_lname.clone().unwrap_or_else(String::new));
+                                // Node ID should be coloured, and clickable to open a nodeinfo widget based on said node.
+                                egui::Frame::new()
+                                    .fill(node.colors().background)
+                                    .stroke(Stroke::new(1.0, node.colors().background))
+                                    .corner_radius(CornerRadius::same(2))
+                                    .show(ui, |ui| {
+                                        ui.label(RichText::new(
+                                            node.user_id.clone().unwrap()
+                                        )
+                                        .color(node.colors().foreground)
+                                        .font(FontId::new(14.0, egui::FontFamily::Monospace)),
+                                    );
+                                    });
                             });
                             row.col(|ui| {
                                 ui.label(node.user_sname.clone().unwrap_or_else(String::new));
+                            });
+                            row.col(|ui| {
+                                ui.label(node.user_lname.clone().unwrap_or_else(String::new));
                             });
                             row.col(|ui| {
                                 // We need to use meshtastic's Role enum to convert the role number to a String
@@ -187,7 +116,17 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
                                 ui.label(hwmodel_str);
                             });
                             row.col(|ui| {
-                                ui.label(node.battery_level.unwrap_or(-1).to_string());
+                                // Battery Icon + % + Voltage (on hover)
+                                ui.horizontal(|ui| {
+                                    // Icon + Hovered voltage
+                                    ui.label(
+                                        RichText::new(node.get_battery_icon())
+                                        .color(node.get_colored_battery_icon()),
+                                    ).on_hover_text(format!("{:.2}V", node.voltage.unwrap_or(0.0)));
+                                    // Battery %
+                                    ui.label(node.battery_level.unwrap_or(-1).to_string());
+                                });
+                                
                             });
                             row.col(|ui| {
                                 let location =
@@ -204,7 +143,7 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
                             });
                             row.col(|ui| {
                                 let altitude = if let Some(alt) = node.altitude {
-                                    format!("{}m", alt)
+                                    format!("{alt}m")
                                 } else {
                                     String::new()
                                 };
@@ -222,7 +161,7 @@ pub fn nodelist_ui(ui: &mut egui::Ui) {
         }
         Err(e) => {
             // Render error!
-            ui.label(format!("Error while loading node list: {}", e));
+            ui.label(format!("Error while loading node list: {e}"));
         }
     }
 }

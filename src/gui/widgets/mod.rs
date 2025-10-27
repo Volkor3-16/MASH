@@ -6,21 +6,24 @@ use chrono::DateTime;
 use chrono_humanize::HumanTime;
 use node_info::NodeInfoWidget;
 
-use crate::structs::Telemetry;
+use crate::{gui::widgets::node_graph::NodeGraphWidget, structs::Telemetry};
 pub mod about;
 pub mod logging;
 pub mod node_info;
 pub mod node_list;
+pub mod node_graph;
 
 #[derive(Clone)]
 pub(crate) enum WidgetType {
-    About,                    // Shows info relevant about MASH itself.
-    NodeList,                 // Shows nodes in a table
-    NodeInfo(NodeInfoWidget), // Shows information about a specific node
-    Log,                      // Shows rust logging in a nice UI panel, instead of console output.
-    MapView,                  // Shows Nodes on a map
-    Settings,                 // Shows Settings
-    SignalStrengthHistorical, // Shows the (average) signal strength of all messages (dropdown to select specific nodes? - will that work with non-direct nodes?)
+    About,                      // Shows info relevant about MASH itself.
+    NodeList,                   // Shows nodes in a table
+    NodeInfo(NodeInfoWidget),   // Shows information about a specific node
+    Log,                        // Shows rust logging in a nice UI panel, instead of console output.
+    MapView,                    // Shows Nodes on a map
+    Settings,                   // Shows Settings
+    SignalStrengthHistorical,   // Shows the (average) signal strength of all messages (dropdown to select specific nodes? - will that work with non-direct nodes?)
+    NeighbourMap,               // Shows a map of neighbours for a given node.
+    NodeGraph(NodeGraphWidget), // Shows a nodegraph of all the 'links' in the mesh.
 }
 
 /// Nice formatting for them, for rendering on the tab headers
@@ -34,6 +37,8 @@ impl fmt::Display for WidgetType {
             WidgetType::Settings => write!(f, "Settings"),
             WidgetType::SignalStrengthHistorical => write!(f, "Signal Strength Historical"),
             WidgetType::NodeInfo(_) => write!(f, "Node"),
+            WidgetType::NeighbourMap => write!(f, "Neighbours Map"),
+            WidgetType::NodeGraph(_) => write!(f, "Node Graph")
         }
     }
 }
@@ -41,21 +46,26 @@ impl fmt::Display for WidgetType {
 pub fn render_widget(widget_type: &mut WidgetType, ui: &mut egui::Ui) {
     match widget_type {
         WidgetType::About => {
-            about::about_ui(ui);
-        }
+                about::about_ui(ui);
+            }
         WidgetType::NodeList => {
-            node_list::nodelist_ui(ui);
-        }
+                node_list::nodelist_ui(ui);
+            }
         WidgetType::NodeInfo(ref mut node_info_widget) => {
-            // Render the node info widget, preserving state
-            node_info_widget.ui(ui);
-        }
+                // Render the node info widget, preserving state
+                node_info_widget.ui(ui);
+            }
         WidgetType::Log => {
-            // logging::log_ui(ui);
-        }
+                // logging::log_ui(ui);
+            }
         WidgetType::MapView => todo!(),
         WidgetType::Settings => todo!(),
         WidgetType::SignalStrengthHistorical => todo!(),
+        WidgetType::NeighbourMap => todo!(),
+        WidgetType::NodeGraph(ref mut node_graph) => {
+                // Render the node graph widget, preserving state?
+                node_graph.ui(ui);
+        }
     }
 }
 

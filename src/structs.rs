@@ -125,8 +125,10 @@ impl Node {
             egui::Color32::ORANGE // Medium battery - yellow
         } else if battery_level <= 75 {
             egui::Color32::YELLOW // Good battery - green
+        } else if battery_level == 101 {
+            egui::Color32::WHITE // Plugged in - White
         } else {
-            egui::Color32::GREEN // Full battery - green
+            egui::Color32::GREEN // 75 -> 100%, Green.
         }
     }
 }
@@ -416,6 +418,19 @@ pub struct BackwardNeighbours {
     pub time: i64,
     pub snr: f64,
 }
+
+
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NodeGraphNeighbour {
+    pub id: i64,
+    pub neighbour_id: i64,
+    pub time: i64,
+    pub snr: f64,
+}
+
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct NodeGraphNeighbours(pub Vec<NodeGraphNeighbour>);
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct NodeLoudness {

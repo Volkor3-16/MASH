@@ -24,13 +24,13 @@ impl<T> CachedEntry<T> {
     }
 }
 
-/// Cache manager for API requests with TTL support
-pub struct ApiCache {
+/// Generic cache manager for all API requests with TTL support
+pub struct GenericCache {
     caches: Mutex<HashMap<String, Arc<Mutex<CachedEntry<Vec<u8>>>>>>,
     ttl_config: HashMap<String, Duration>,
 }
 
-impl ApiCache {
+impl GenericCache {
     pub fn new() -> Self {
         Self {
             caches: Mutex::new(HashMap::new()),
@@ -75,53 +75,6 @@ impl ApiCache {
         caches.insert(
             key.to_string(),
             Arc::new(Mutex::new(CachedEntry::new(serialized, ttl))),
-        );
-
-        Ok(())
-    }
-}
-
-/// Cache manager for specific cache types
-pub struct NodeCache {
-    cache: Arc<Mutex<HashMap<i64, Arc<Mutex<CachedEntry<Vec<u8>>>>>>>,
-    ttl: Duration,
-}
-
-impl NodeCache {
-    pub fn new(ttl: Duration) -> Self {
-        Self {
-            cache: Arc::new(Mutex::new(HashMap::new())),
-            ttl,
-        }
-    }
-
-    /// Get cached data for a specific node if available and not expired
-    pub fn get_cached<T>(&self, nodeid: i64) -> Option<T>
-    where
-        T: serde::de::DeserializeOwned,
-    {
-        let cache = self.cache.lock().unwrap();
-        if let Some(cache_entry) = cache.get(&nodeid) {
-            let entry = cache_entry.lock().unwrap();
-            if !entry.is_expired() {
-                // Return deserialized data
-                return Some(serde_json::from_slice(&entry.value).unwrap());
-            }
-        }
-        None
-    }
-
-    /// Store data in cache for a specific node
-    pub fn set_cached<T>(&self, nodeid: i64, value: T) -> Result<(), Box<dyn std::error::Error>>
-    where
-        T: serde::Serialize,
-    {
-        let serialized = serde_json::to_vec(&value)?;
-
-        let mut cache = self.cache.lock().unwrap();
-        cache.insert(
-            nodeid,
-            Arc::new(Mutex::new(CachedEntry::new(serialized, self.ttl))),
         );
 
         Ok(())
